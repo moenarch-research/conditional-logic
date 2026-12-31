@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 380" width="370" height="380" font-family="sans-serif" role="img" aria-label="Four nested circles around the actual world. In the next one only Otto comes, then Otto and Anna, then all three.">
+<circle cx="182" cy="190" r="180" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+<circle cx="144" cy="190" r="136" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+<circle cx="106" cy="190" r="92" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+<circle cx="68" cy="190" r="48" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+<circle cx="62" cy="190" r="7" fill="var(--ink)"/>
+<text x="62" y="174" style="text-anchor:middle;fill:var(--ink);font-size:16px">0</text>
+<text x="62" y="216" style="text-anchor:middle;fill:var(--ink);font-size:14px">nobody</text>
+<circle cx="150" cy="190" r="7" fill="var(--accent)"/>
+<text x="150" y="174" style="text-anchor:middle;fill:var(--ink);font-size:16px">1</text>
+<text x="150" y="216" style="text-anchor:middle;fill:var(--ink);font-size:14px">Otto</text>
+<text x="150" y="235" style="text-anchor:middle;fill:var(--accent);font-size:14px">lively</text>
+<circle cx="242" cy="190" r="7" fill="var(--mark)"/>
+<text x="242" y="174" style="text-anchor:middle;fill:var(--ink);font-size:16px">2</text>
+<text x="242" y="216" style="text-anchor:middle;fill:var(--ink);font-size:14px">+ Anna</text>
+<text x="242" y="235" style="text-anchor:middle;fill:var(--mark);font-size:14px">dreary</text>
+<circle cx="322" cy="190" r="7" fill="var(--accent)"/>
+<text x="322" y="174" style="text-anchor:middle;fill:var(--ink);font-size:16px">3</text>
+<text x="322" y="216" style="text-anchor:middle;fill:var(--ink);font-size:14px">+ Waldo</text>
+<text x="322" y="235" style="text-anchor:middle;fill:var(--accent);font-size:14px">lively</text>
+</svg>

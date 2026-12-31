@@ -1,0 +1,26 @@
+name = "ConditionalLogic"
+version = "0.1.0"
+description = "Conditional logic: selection functions, spheres and orderings, with completeness for CK, V, VW, VC and C2"
+keywords = ["logic", "conditional logic", "counterfactuals"]
+homepage = "https://moenarch-research.github.io/conditional-logic/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["ConditionalLogic"]
+testDriver = "ConditionalLogicTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "ModalLogic"
+git = "https://github.com/moenarch-research/modal-logic"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "ConditionalLogic"
+
+[[lean_lib]]
+name = "ConditionalLogicTest"
+globs = ["ConditionalLogicTest.+"]
