@@ -100,12 +100,14 @@ namespace IsRanked
 variable {s : Selector W} (hs : IsRanked s)
 include hs
 
+/-- Selected worlds are accessible in the revealed order. -/
 theorem mem_access {w v : W} {A : Set W} (hv : v ∈ s w A) : v ∈ hs.similarity.access w := by
   have hvA := hs.success w A hv
   change v ∈ s w {v}
   rw [hs.inter w (Set.singleton_subset_iff.mpr hvA) ⟨v, rfl, hv⟩]
   exact ⟨rfl, hv⟩
 
+/-- The revealed similarity order of a ranked selection function is total. -/
 theorem isTotal_similarity : hs.similarity.IsTotal := by
   intro w u hu v hv
   obtain ⟨y, hy⟩ : (s w {u, v}).Nonempty := hs.nonempty_mono w (by simp) ⟨u, hu⟩
@@ -132,6 +134,7 @@ theorem select_similarity : hs.similarity.select = s := by
     rw [hs.inter w (Set.insert_subset hvA (Set.singleton_subset_iff.mpr huA)) ⟨v, .inl rfl, hv⟩]
     exact ⟨.inl rfl, hv⟩
 
+/-- The revealed similarity order of a ranked selection function satisfies the limit assumption. -/
 theorem limitAssumption_similarity : hs.similarity.LimitAssumption := by
   rintro w A ⟨v, hv, hvA⟩
   rw [hs.select_similarity]
@@ -231,6 +234,7 @@ def possible (w : W) : Set W := {v | F.choose w {v} = some v}
 /-- Accessibility in a Stalnaker frame is reflexive. -/
 theorem mem_possible_self (w : W) : w ∈ F.possible w := F.centered rfl
 
+/-- If Stalnaker’s function selects the absurd world, no world is selected. -/
 theorem singleSelection_eq_empty {w : W} {A : Set W} (h : F.choose w A = none) :
     singleSelection F.choose w A = ∅ :=
   Set.eq_empty_of_forall_notMem fun v (hv : _ = _) => by simp [h] at hv

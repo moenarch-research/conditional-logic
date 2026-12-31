@@ -116,16 +116,19 @@ section Truth
 
 variable (C : Interpretation W) (V : Valuation W Atom) (φ ψ : Formula Atom)
 
+/-- A negation is true at the worlds at which the formula is not. -/
 theorem truth_neg : truth C V (∼φ) = (truth C V φ)ᶜ := rfl
 
 theorem truth_verum : truth C V (verum : Formula Atom) = Set.univ :=
   Set.eq_univ_of_forall fun _ => id
 
+/-- A conjunction is true at the worlds at which both parts are. -/
 theorem truth_conj : truth C V (φ ⋏ ψ) = truth C V φ ∩ truth C V ψ := by
   ext w
   change ¬ (w ∈ truth C V φ → ¬ w ∈ truth C V ψ) ↔ _ ∧ _
   tauto
 
+/-- A disjunction is true at the worlds at which one of the parts is. -/
 theorem truth_disj : truth C V (φ ⋎ ψ) = truth C V φ ∪ truth C V ψ := by
   ext w
   change (¬ w ∈ truth C V φ → w ∈ truth C V ψ) ↔ _ ∨ _
@@ -136,15 +139,20 @@ theorem mem_truth_iff (w : W) :
   rw [Formula.iff, truth_conj]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
 
+/-- The truth condition of the material implication. -/
 theorem mem_truth_imp (w : W) :
     w ∈ truth C V (φ ⇒ ψ) ↔ (w ∈ truth C V φ → w ∈ truth C V ψ) := Iff.rfl
 
+/-- The truth condition of the conditional: the interpretation holds between the two propositions.
+-/
 theorem mem_truth_cond (w : W) :
     w ∈ truth C V (φ ▷ ψ) ↔ C w (truth C V φ) (truth C V ψ) := Iff.rfl
 
+/-- The truth condition of outer necessity: `φ` would hold even if it did not. -/
 theorem mem_truth_box (w : W) :
     w ∈ truth C V φ.box ↔ C w (truth C V φ)ᶜ (truth C V φ) := Iff.rfl
 
+/-- The truth condition of "might": it is not so that `¬ψ` would hold if `φ`. -/
 theorem mem_truth_might (w : W) :
     w ∈ truth C V (φ.might ψ) ↔ ¬ C w (truth C V φ) (truth C V ψ)ᶜ := Iff.rfl
 
@@ -156,6 +164,8 @@ end Truth
 consequent. -/
 def ofSelection (s : Selector W) : Interpretation W := fun w A B => Would s w A B
 
+/-- The conditional of a selection function is true at `w` if and only if all worlds selected for
+the antecedent belong to the consequent. -/
 theorem ofSelection_iff {s : Selector W} {w : W} {A B : Set W} :
     ofSelection s w A B ↔ s w A ⊆ B := Iff.rfl
 

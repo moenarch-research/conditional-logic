@@ -158,12 +158,14 @@ def Similarity.flat (W : Type v) : Similarity W where
   refl _ _ := id
   trans _ _ _ _ h₁ h₂ := h₁ ∘ h₂
 
+/-- The flat order is total. -/
 theorem Similarity.isTotal_flat (W : Type v) : (Similarity.flat W).IsTotal := by
   intro w u _ v _
   by_cases h : u = w
   · exact .inl fun _ => h
   · exact .inr fun h' => absurd h' h
 
+/-- The flat order is centered: no other world is as similar to a world as the world itself. -/
 theorem Similarity.isCentered_flat (W : Type v) : (Similarity.flat W).IsCentered :=
   ⟨fun _ => ⟨trivial, fun _ _ _ => rfl⟩, fun _ _ _ h => h rfl⟩
 

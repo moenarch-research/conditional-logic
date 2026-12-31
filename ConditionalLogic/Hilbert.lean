@@ -6,7 +6,7 @@ Authors: Moritz Brantner
 module
 
 public import ConditionalLogic.Formula
-public import ConditionalLogic.Maximal
+public import ModalLogic.Calculus
 
 /-!
 # Schemes and Hilbert systems
@@ -55,7 +55,7 @@ namespace ConditionalLogic
 
 universe u v
 
-open ModalLogic (Valuation)
+open ModalLogic (Calculus Valuation)
 open Formula
 
 variable {Atom : Type u} {W : Type v}
@@ -365,7 +365,7 @@ theorem weaken_right (h : Proves Ax (ψ ⇒ χ)) : Proves Ax ((φ ▷ ψ) ⇒ φ
 
 end Proves
 
-/-- The set of theorems as a calculus in the sense of `Calculus`. -/
+/-- The set of theorems as a calculus in the sense of `ModalLogic.Calculus`. -/
 def calculus (Ax : Set (Formula Atom)) : Calculus (Formula Atom) where
   bot := falsum
   imp := .imp
