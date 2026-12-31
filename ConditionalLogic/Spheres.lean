@@ -206,6 +206,7 @@ theorem limitAssumption_of_finite [Finite W] (hM : M.IsTotal) : M.LimitAssumptio
 
 /-! ### Which conditions validate which schemes -/
 
+/-- Similarity orders give normal interpretations. -/
 theorem isNormal_would (M : Similarity W) : IsNormal M.would := by
   refine ⟨fun w A u hu huA => ⟨u, hu, huA, M.refl w u, fun _ _ _ _ => trivial⟩, ?_⟩
   intro w A B D h₁ h₂ u hu huA
@@ -214,9 +215,11 @@ theorem isNormal_would (M : Similarity W) : IsNormal M.would := by
   exact ⟨x, hx, hxA, M.trans w hxv hvu, fun z hz hzA hzx =>
     hB z hz hzA (M.trans w hzx hxv) (hD z hz hzA hzx)⟩
 
+/-- The scheme ID holds in every similarity order. -/
 theorem holds_ID (M : Similarity W) : Scheme.ID.Holds M.would :=
   fun w _ _ u hu huA => ⟨u, hu, huA, M.refl w u, fun _ _ hz _ => hz⟩
 
+/-- The scheme OR holds in every similarity order. -/
 theorem holds_OR (M : Similarity W) : Scheme.OR.Holds M.would := by
   intro w A _ B _ D _ hA hB
   -- Going below `u` first for the antecedent of `u` and then, if needed, for the other one.
@@ -237,6 +240,7 @@ theorem holds_OR (M : Similarity W) : Scheme.OR.Holds M.would := by
   · obtain ⟨v, hv, h, hvu, hD⟩ := key hB hA u hu huB
     exact ⟨v, hv, h.symm, hvu, fun z hz h => hD z hz h.symm⟩
 
+/-- The scheme CM holds in every similarity order. -/
 theorem holds_CM (M : Similarity W) : Scheme.CM.Holds M.would := by
   rintro w A - B - D - hB hD u hu ⟨huA, -⟩
   obtain ⟨v, hv, hvA, hvu, hvB⟩ := hB u hu huA
@@ -314,11 +318,13 @@ theorem would_toSpheres (hM : M.IsTotal) : (M.toSpheres hM).would = M.would := b
   · exact ⟨v, hS.1 hvS, hvA, fun z hz hzA hzv => hB ⟨hS.2 v hvS z hz hzv, hzA⟩⟩
   · exact ⟨down v, hdown v, ⟨v, ⟨hv, M.refl w v⟩, hvA⟩, fun z hz => hB z hz.1.1 hz.2 hz.1.2⟩
 
+/-- A weakly centered total order gives a weakly centered system of spheres. -/
 theorem IsWeaklyCentered.toSpheres (hM : M.IsTotal) (hC : M.IsWeaklyCentered) :
     (M.toSpheres hM).IsWeaklyCentered := by
   refine fun w => ⟨⟨M.access w, ⟨subset_rfl, fun _ _ u hu _ => hu⟩, w, (hC w).1⟩, ?_⟩
   exact fun S hS ⟨v, hv⟩ => hS.2 v hv w (hC w).1 ((hC w).2 v (hS.1 hv))
 
+/-- A centered total order gives a centered system of spheres. -/
 theorem IsCentered.toSpheres (hM : M.IsTotal) (hC : M.IsCentered) :
     (M.toSpheres hM).IsCentered := by
   refine fun w => ⟨Set.singleton_subset_iff.mpr (hC.1 w).1, ?_⟩
@@ -341,6 +347,7 @@ def toSimilarity : Similarity W where
   refl _ _ _ _ := id
   trans _ _ _ _ h₁ h₂ S hS := h₁ S hS ∘ h₂ S hS
 
+/-- The similarity order of a system of spheres is total. -/
 theorem isTotal_toSimilarity : 𝔖.toSimilarity.IsTotal := by
   intro w u _ v _
   by_contra! h
@@ -389,12 +396,14 @@ theorem toSpheres_toSimilarity (w : W) :
 
 variable {𝔖}
 
+/-- A weakly centered system of spheres gives a weakly centered order. -/
 theorem IsWeaklyCentered.toSimilarity (h : 𝔖.IsWeaklyCentered) :
     𝔖.toSimilarity.IsWeaklyCentered := by
   intro w
   obtain ⟨⟨S, hS, hne⟩, hw⟩ := h w
   exact ⟨⟨S, hS, hw S hS hne⟩, fun v _ T hT hv => hw T hT ⟨v, hv⟩⟩
 
+/-- A centered system of spheres gives a centered order. -/
 theorem IsCentered.toSimilarity (h : 𝔖.IsCentered) : 𝔖.toSimilarity.IsCentered :=
   ⟨h.isWeaklyCentered.toSimilarity, fun w _ _ hv => hv {w} (h w) rfl⟩
 

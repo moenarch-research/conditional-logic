@@ -12,7 +12,6 @@ The logic of “if … would …”: selection functions, spheres and similarity
 | --- | --- |
 | [`ConditionalLogic.Formula`](ConditionalLogic/Formula.lean) | the language, truth for any interpretation of the conditional, the strict conditional as a special case |
 | [`ConditionalLogic.Hilbert`](ConditionalLogic/Hilbert.lean) | ten schemes, the systems CK, V, VW, VC and C2, soundness |
-| [`ConditionalLogic.Maximal`](ConditionalLogic/Maximal.lean) | maximal consistent sets and Lindenbaum’s lemma |
 | [`ConditionalLogic.Canonical`](ConditionalLogic/Canonical.lean) | strong completeness for selection functions: CK with any of the schemes ID, MP, CS and CEM |
 | [`ConditionalLogic.Spheres`](ConditionalLogic/Spheres.lean) | Lewis’s systems of spheres, similarity orders, and the translations between them |
 | [`ConditionalLogic.Correspondence`](ConditionalLogic/Correspondence.lean) | for each of the ten schemes, the condition on selection functions that it expresses |
@@ -40,10 +39,10 @@ Add this to `lakefile.toml`:
 [[require]]
 name = "ConditionalLogic"
 git = "https://github.com/moenarch-research/conditional-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
-Then `import ConditionalLogic`, or a single module. Version 0.1.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
+Then `import ConditionalLogic`, or a single module. Version 0.2.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
 
 ## Scope
 
@@ -60,7 +59,7 @@ Missing are:
 
 * [linglib-community/linglib](https://github.com/linglib-community/linglib): a Lean 4 library for linguistics. It has selection functions, variably strict conditionals over similarity orders, Lewis’s translation between spheres and orders, and correspondence results. It proves soundness for more of Lewis’s logics than this library, including those with uniformity and absoluteness, and lists their completeness as open work.
 * [lucianofloridi/DWS-logic-lean4](https://github.com/lucianofloridi/DWS-logic-lean4): an intuitionistic modal logic with a conditional for reasoning about design.
-* [moenarch-research/modal-logic](https://github.com/moenarch-research/modal-logic): selection functions on propositions, without a language or a calculus. This library uses its definitions.
+* [moenarch-research/modal-logic](https://github.com/moenarch-research/modal-logic): selection functions on propositions, without a language for conditionals. This library uses its definitions, and its `ModalLogic.Calculus` for derivability from premises, maximal consistent sets and Lindenbaum’s lemma.
 
 ## Checks
 

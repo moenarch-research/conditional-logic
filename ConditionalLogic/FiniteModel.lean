@@ -73,6 +73,7 @@ def quotient : Similarity Q where
 
 variable {M e r}
 
+/-- The quotient of a total similarity order is total. -/
 theorem isTotal_quotient (hM : M.IsTotal) : (M.quotient e r).IsTotal := by
   rintro q _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
   by_cases h : (M.quotient e r).le q (e u) (e v)
@@ -82,11 +83,13 @@ theorem isTotal_quotient (hM : M.IsTotal) : (M.quotient e r).IsTotal := by
     refine .inr fun u₂ hu₂ he' => ⟨v₂, hv₂, he, ?_⟩
     exact (hM _ v₂ hv₂ u₂ hu₂).resolve_right fun h => hn ⟨u₂, hu₂, he', h⟩
 
+/-- The quotient of a weakly centered similarity order is weakly centered. -/
 theorem IsWeaklyCentered.quotient (hM : M.IsWeaklyCentered) (hr : ∀ q, e (r q) = q) :
     (M.quotient e r).IsWeaklyCentered := by
   refine fun q => ⟨⟨r q, (hM _).1, hr q⟩, ?_⟩
   exact fun p _ v hv _ => ⟨r q, (hM _).1, hr q, (hM _).2 v hv⟩
 
+/-- The quotient of a centered similarity order is centered. -/
 theorem IsCentered.quotient (hM : M.IsCentered) (hr : ∀ q, e (r q) = q) :
     (M.quotient e r).IsCentered := by
   refine ⟨IsWeaklyCentered.quotient hM.1 hr, fun q p _ h => ?_⟩

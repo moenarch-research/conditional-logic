@@ -48,6 +48,66 @@ example : ¬ Proves (∅ : Set (Formula ℕ)) (atom 0 ▷ atom 0) := fun h =>
 /-- An interpretation that is not normal: no conditional is true. -/
 example : ¬ IsNormal (fun _ _ _ => False : Interpretation Unit) := fun h => h.univ () ∅
 
+/-! ### Defined connectives -/
+
+/-- Truth is true at every world, whatever the interpretation of the conditional, and its negation
+at none. -/
+example (C : Interpretation Bool) (w : Bool) (V : Valuation Bool ℕ) :
+    w ∈ truth C V verum ∧ w ∉ truth C V (∼verum) :=
+  ⟨id, fun h => h id⟩
+
+/-- **The outer necessity.** In every similarity model `□φ`, which is defined as `¬φ ▷ φ`, says that
+`φ` is true at all accessible worlds. -/
+theorem mem_truth_box_iff {W : Type} (M : Similarity W) (V : Valuation W ℕ) (φ : Formula ℕ)
+    (w : W) : w ∈ truth M.would V φ.box ↔ M.access w ⊆ truth M.would V φ := by
+  rw [mem_truth_box]
+  constructor
+  · intro h u hu
+    by_contra hn
+    obtain ⟨v, hv, hvn, -, hB⟩ := h u hu hn
+    exact hvn (hB v hv hvn (M.refl w v))
+  · exact fun h u hu hn => absurd (h hu) hn
+
+/-- So `□` depends on what is accessible: `p` is true at `0` and `1`. It is necessary at `0` if only
+these two worlds are accessible, and not if `2` is. -/
+example : let V : Valuation (Fin 3) ℕ := fun w _ => w ≠ 2
+    0 ∈ truth (⟨fun _ => {0, 1}, fun _ _ _ => True, fun _ _ => trivial,
+      fun _ _ _ _ _ _ => trivial⟩ : Similarity (Fin 3)).would V (atom 0).box ∧
+    0 ∉ truth (Similarity.indifferent (Fin 3)).would V (atom 0).box := by
+  refine ⟨(mem_truth_box_iff ..).mpr ?_, fun h => ?_⟩
+  on_goal 2 => exact (mem_truth_box_iff ..).mp h (trivial : (2 : Fin 3) ∈ Set.univ) rfl
+  rintro _ (rfl | rfl)
+  exacts [(by decide : (0 : Fin 3) ≠ 2), (by decide : (1 : Fin 3) ≠ 2)]
+
+/-- The strict reading allows strengthening of the antecedent, on every frame, and the reading with
+most similar worlds does not. Here `0` is the world, and `p` is true at `1` and `2`, but only `1`,
+satisfies `r`. If `1` is more similar, `p ▷ r` is true there with most similar worlds. -/
+example : (∀ (W : Type) (F : Frame W) (V : Valuation W ℕ) (w : W),
+      ModalLogic.Holds F V w
+        ((atom 0 ▷ atom 2) ⇒ (atom 0 ⋏ atom 1) ▷ atom 2 : Formula ℕ).toStrict) ∧
+    let V : Valuation (Fin 3) ℕ := fun w a => if a = 0 then w ≠ 0 else w = 1
+    ¬ ModalLogic.Holds ⟨fun _ _ => True⟩ V 0 (atom 0 ▷ atom 2 : Formula ℕ).toStrict := by
+  refine ⟨fun W F V w h v hv hpq => h v hv (Classical.byContradiction fun hn => ?_), fun h => ?_⟩
+  · exact hpq fun hp => (hn hp).elim
+  · exact absurd (h 2 trivial (show (2 : Fin 3) ≠ 0 by decide)) (show ¬ (2 : Fin 3) = 1 by decide)
+
+/-- The strict reading takes the defined `□` to the box of modal logic. -/
+example {W : Type} (F : Frame W) (V : Valuation W ℕ) (w : W) (φ : Formula ℕ) :
+    ModalLogic.Holds F V w φ.box.toStrict ↔ ModalLogic.Holds F V w (.box φ.toStrict) :=
+  forall₂_congr fun _ _ => ⟨fun h => Classical.byContradiction fun hn => hn (h hn), fun h _ => h⟩
+
+/-- Subformulas of the antecedent and of the consequent count, and a formula is one of its own. -/
+example : (atom 0 ▷ (atom 1 ⇒ falsum) : Formula ℕ).subformulas =
+    [atom 0 ▷ (atom 1 ⇒ falsum), atom 0, atom 1 ⇒ falsum, atom 1, falsum] := by decide
+
+/-- The canonical worlds at which a formula is true are all worlds if the formula is a theorem, and
+otherwise not. For C2 they are not all for `⊥`. -/
+example (Ax : Set (Formula ℕ)) (φ : Formula ℕ) : (worldsOf Ax φ = Set.univ ↔ Proves Ax φ) ∧
+    worldsOf (axiomsOf C2 : Set (Formula ℕ)) falsum ≠ Set.univ := by
+  have key (Ax : Set (Formula ℕ)) (φ : Formula ℕ) : worldsOf Ax φ = Set.univ ↔ Proves Ax φ :=
+    Set.eq_univ_iff_forall.trans proves_iff_forall_mem.symm
+  exact ⟨key Ax φ, fun h => not_proves_falsum ((key _ _).mp h)⟩
+
 /-! ### Conditions on selection functions
 
 Each condition of the correspondence theorem holds for one selection function and fails for
@@ -163,6 +223,63 @@ example : ¬ noSpheres.IsWeaklyCentered := fun h =>
 /-- In it all conditionals are true. -/
 example (A B : Set Bool) : noSpheres.would true A B :=
   .inl fun _ hS ⟨_, hv, _⟩ => (hS ▸ hv : _ ∈ (∅ : Set Bool))
+
+/-- The spheres are the initial segments of the natural numbers, around every world. -/
+def segments : SphereSystem ℕ where
+  spheres _ := {S | ∀ v ∈ S, ∀ u ≤ v, u ∈ S}
+  nested w S T hS hT := by
+    by_contra! h
+    obtain ⟨⟨u, hu, huT⟩, v, hv, hvS⟩ := And.imp Set.not_subset.mp Set.not_subset.mp h
+    rcases le_total u v with h | h
+    exacts [huT (hT v hv u h), hvS (hS u hu v h)]
+  sUnion_mem _ _ hK := fun v ⟨S, hS, hv⟩ u hu => ⟨S, hS, hK hS v hv u hu⟩
+  sInter_mem _ _ hK _ := fun v hv u hu S hS => hK hS v (hv S hS) u hu
+
+/-- Their similarity order is the order of the numbers: what lies in more spheres is more similar.
+And without spheres no world is accessible. -/
+example (w u v : ℕ) : (segments.toSimilarity.le w u v ↔ u ≤ v) ∧
+    segments.toSimilarity.access w = Set.univ ∧ noSpheres.toSimilarity.access true = ∅ := by
+  refine ⟨⟨fun h => h {x | x ≤ v} (fun x hx y hy => hy.trans hx) (le_refl v),
+    fun h S hS hv => hS v hv u h⟩, Set.eq_univ_of_forall fun x => ?_, ?_⟩
+  · exact ⟨Set.univ, fun _ _ _ _ => trivial, trivial⟩
+  · exact Set.sUnion_eq_empty.mpr fun _ h => h
+
+/-- The selection of the least number of a set. -/
+def least : Selector ℕ := fun _ A => {n | n ∈ A ∧ ∀ m ∈ A, n ≤ m}
+
+theorem isRanked_least : IsRanked least where
+  success _ _ _ h := h.1
+  nonempty_mono w A B hAB := fun ⟨n, hn, _⟩ => by
+    classical
+    exact ⟨Nat.find ⟨n, hAB hn⟩, Nat.find_spec ⟨n, hAB hn⟩, fun m hm => Nat.find_min' _ hm⟩
+  inter w A B hAB := fun ⟨n, hn, hnB⟩ => Set.ext fun m =>
+    ⟨fun h => ⟨h.1, hAB h.1, fun k hk => (h.2 n hn).trans (hnB.2 k hk)⟩,
+      fun h => ⟨h.1, fun k hk => h.2.2 k (hAB hk)⟩⟩
+
+/-- The order that this selection reveals is the order of the numbers. -/
+example (w u v : ℕ) : isRanked_least.similarity.le w u v ↔ u ≤ v := by
+  refine ⟨fun h => (h ⟨rfl, fun _ hm => hm.ge⟩).2 v (.inr rfl), fun h _ => ⟨.inl rfl, ?_⟩⟩
+  rintro _ (rfl | rfl)
+  exacts [le_rfl, h]
+
+/-- Numbers are never equally similar, and in the indifferent order all worlds are. -/
+example : isRanked_least.similarity.IsAntisymm ∧ ¬ (Similarity.indifferent Bool).IsAntisymm := by
+  refine ⟨fun w u hu v hv h h' => ?_, fun h => ?_⟩
+  · exact le_antisymm ((h hv).2 v (.inr rfl)) ((h' hu).2 u (.inr rfl))
+  · exact Bool.noConfusion (h true true trivial false trivial trivial trivial)
+
+/-- The numbers below 4 by parity: some even number is below every odd one, and no odd number is
+below `0`. So "even" is more similar than "odd". -/
+example : let M : Similarity (Fin 4) :=
+      ⟨fun _ => Set.univ, fun _ u v => u ≤ v, fun _ => le_refl, fun _ _ _ _ => le_trans⟩
+    let N := M.quotient (fun n => n.val % 2 == 0) fun _ => 0
+    N.access true = Set.univ ∧ N.le true true false ∧ ¬ N.le true false true := by
+  refine ⟨Set.eq_univ_of_forall fun b => ?_, fun _ _ _ => ⟨0, trivial, rfl, Fin.zero_le _⟩,
+    fun h => ?_⟩
+  · cases b
+    exacts [⟨1, trivial, rfl⟩, ⟨0, trivial, rfl⟩]
+  · obtain ⟨v, -, hv, hle⟩ := h 0 trivial rfl
+    revert v; decide
 
 /-- A centered system. -/
 example : ((Similarity.flat ℕ).toSpheres (Similarity.isTotal_flat ℕ)).IsCentered :=

@@ -42,7 +42,7 @@ namespace ConditionalLogic
 
 universe u
 
-open ModalLogic (Valuation)
+open ModalLogic (Calculus Valuation)
 open ModalLogic.Counterfactual
 open Formula
 
@@ -135,6 +135,8 @@ open Classical in
 noncomputable def canonicalSelection (Ax : Set (Formula Atom)) : Selector (World Ax) := fun w X =>
   if h : ∃ φ, worldsOf Ax φ = X then selected w h.choose else X ∩ {w}
 
+/-- For the proposition of a formula `φ` the canonical selection function selects the worlds that
+contain all `ψ` with `φ ▷ ψ` in `w`. -/
 theorem canonicalSelection_worldsOf (w : World Ax) (φ : Formula Atom) :
     canonicalSelection Ax w (worldsOf Ax φ) = selected w φ := by
   have h : ∃ ψ, worldsOf Ax ψ = worldsOf Ax φ := ⟨φ, rfl⟩
@@ -164,6 +166,8 @@ theorem truth_canonicalValuation {C : Interpretation (World Ax)}
     rw [mem_truth_cond, ih₁, ih₂]
     exact hC w φ ψ
 
+/-- For propositions of formulas, the conditional of the canonical selection function is membership
+of `φ ▷ ψ`. -/
 theorem ofSelection_canonicalSelection (w : World Ax) (φ ψ : Formula Atom) :
     ofSelection (canonicalSelection Ax) w (worldsOf Ax φ) (worldsOf Ax ψ) ↔ φ ▷ ψ ∈ w.1 := by
   rw [ofSelection_iff, canonicalSelection_worldsOf, cond_mem_iff]

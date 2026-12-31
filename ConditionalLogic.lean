@@ -14,7 +14,6 @@ public import ConditionalLogic.Formula
 public import ConditionalLogic.Gibbard
 public import ConditionalLogic.Hilbert
 public import ConditionalLogic.Limit
-public import ConditionalLogic.Maximal
 public import ConditionalLogic.Possibility
 public import ConditionalLogic.Selection
 public import ConditionalLogic.Spheres

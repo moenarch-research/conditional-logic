@@ -42,7 +42,7 @@ namespace ConditionalLogic
 
 universe u
 
-open ModalLogic (Valuation)
+open ModalLogic (Calculus Valuation)
 open Formula
 
 variable {Atom : Type u} {Ax : Set (Formula Atom)}
@@ -65,6 +65,7 @@ section
 variable (hV : Contains Ax V)
 include hV
 
+/-- The canonical similarity order is total, if the axioms contain those of V. -/
 theorem isTotal_canonicalSimilarity : (canonicalSimilarity Ax).IsTotal := by
   intro w u _ v _
   by_contra! h
@@ -195,6 +196,8 @@ theorem truth_canonicalSimilarity (hV : Contains Ax V) (φ : Formula Atom) :
 def canonicalSpheres (hV : Contains Ax V) : SphereSystem (World Ax) :=
   (canonicalSimilarity Ax).toSpheres (isTotal_canonicalSimilarity hV)
 
+/-- The truth lemma for the canonical system of spheres: a formula is true at the canonical worlds
+that contain it. -/
 theorem truth_canonicalSpheres (hV : Contains Ax V) (φ : Formula Atom) :
     truth (canonicalSpheres hV).would (canonicalValuation Ax) φ = worldsOf Ax φ := by
   rw [canonicalSpheres, Similarity.would_toSpheres, truth_canonicalSimilarity hV]
@@ -215,6 +218,7 @@ namespace SphereSystem
 
 variable {W : Type*} (𝔖 : SphereSystem W)
 
+/-- Systems of spheres give normal interpretations. -/
 theorem isNormal_would : IsNormal 𝔖.would :=
   𝔖.would_toSimilarity ▸ 𝔖.toSimilarity.isNormal_would
 

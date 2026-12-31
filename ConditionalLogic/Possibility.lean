@@ -46,6 +46,7 @@ variable {Atom : Type u} {Ax : Set (Formula Atom)}
 /-- The axioms contain all instances of the schemes in `L`. -/
 def Contains (Ax : Set (Formula Atom)) (L : Set Scheme) : Prop := axiomsOf L ⊆ Ax
 
+/-- Axioms that contain the schemes in `L` contain the schemes in every subset of `L`. -/
 theorem Contains.mono {L L' : Set Scheme} (h : Contains Ax L) (hL : L' ⊆ L) : Contains Ax L' :=
   fun _ ⟨σ, hσ, hθ⟩ => h ⟨σ, hL hσ, hθ⟩
 
@@ -132,6 +133,7 @@ theorem Possible.mono (h : Possible w φ) (hφ : ∀ v : World Ax, φ ∈ v.1 �
   refine h (cond_mem_of_would hV hψ (cond_mem_mono hψ fun v hv => ?_) hφ)
   exact absurd hv v.falsum_notMem
 
+/-- Comparative possibility is asymmetric. -/
 theorem MorePossible.asymm (h : MorePossible w φ ψ) : ¬ MorePossible w ψ φ := by
   intro h'
   have h₁ : (φ ⋎ ψ) ▷ ∼φ ∈ w.1 := (cond_mem_congr fun v => by mem_simp; tauto).mp h'.1
@@ -142,6 +144,7 @@ theorem MorePossible.asymm (h : MorePossible w φ ψ) : ¬ MorePossible w ψ φ 
   mem_simp
   tauto
 
+/-- Nothing is more possible than itself. -/
 theorem MorePossible.irrefl : ¬ MorePossible w φ φ := fun h => h.asymm hV h
 
 /-- What is more possible than something is possible. -/
